@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💌 Question for You</title>
+
+  <style>
+    :root {
+      --bg1: #ffdde1;
+      --bg2: #ee9ca7;
+      --card: rgba(255, 255, 255, 0.88);
+      --text: #1f2937;
+      --muted: rgba(31, 41, 55, 0.75);
+      --yes: #22c55e;
+      --no: #ef4444;
+      --shadow: 0 22px 70px rgba(0,0,0,0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(circle at 20% 20%, var(--bg1), var(--bg2));
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* Soft floating sparkles */
+    .sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        radial-gradient(circle at 10% 20%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 30%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 30% 70%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 80%, #fff 0 2px, transparent 3px);
+      background-size: 180px 180px;
+      animation: drift 10s linear infinite;
+      filter: blur(0.2px);
+    }
+    @keyframes drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(60px); }
+    }
+
+    /* Fade in the whole card */
+    .card {
+      position: relative;
+      width: min(560px, 92vw);
+      padding: 30px 22px;
+      border-radius: 26px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeInUp 700ms ease forwards;
+    }
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3.8vw, 36px);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    /* Subtitle / “love note” styling */
+    #subtitle {
+      margin: 0 auto 18px;
+      max-width: 460px;
+      font-size: 16px;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.45;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.12);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.03); }
+    button:active { transform: translateY(0px) scale(0.99); }
+
+    /* Heartbeat animation for the Yes button */
+    #yesBtn {
+      background: var(--yes);
+      color: white;
+      animation: heartbeat 1.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      10% { transform: scale(1.03); }
+      20% { transform: scale(1); }
+      30% { transform: scale(1.05); }
+      45% { transform: scale(1); }
+    }
+
+    #noBtn  {
+      background: var(--no);
+      color: white;
+      position: relative;
+    }
+
+    .footer {
+      margin-top: 18px;
+      font-size: 13px;
+      color: rgba(31, 41, 55, 0.7);
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: rgba(0,0,0,0.35);
+      padding: 18px;
+    }
+    .modal-inner {
+      width: min(520px, 92vw);
+      background: white;
+      border-radius: 24px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.25);
+      position: relative;
+      animation: pop 220ms ease-out;
+    }
+    @keyframes pop {
+      from { transform: scale(0.98); opacity: 0.6; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal h2 { margin: 0 0 8px; font-size: 26px; }
+    .modal p { margin: 0 0 16px; color: var(--muted); }
+    .close {
+      margin-top: 6px;
+      background: #111827;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 750;
+    }
+
+    /* Confetti bits */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      top: -20px;
+      animation: fall 1.3s ease-in forwards;
+      opacity: 0.95;
+    }
+    @keyframes fall {
+      to { transform: translateY(120vh) rotate(540deg); opacity: 1; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="sparkles"></div>
+
+  <main class="card">
+    <!-- Your prompt -->
+    <h1 id="title">
+      Would you make me the luckiest boy in the whole world all over again and be my Valentine?
+    </h1>
+
+    <p id="subtitle">
+      A little later than convention — perhaps on the 20th of February — but no less meaningful to me than ever. 💖
+    </p>
+
+    <div class="btn-row">
+      <button id="yesBtn">Yes!! 💖</button>
+      <button id="noBtn">No 🙃</button>
+    </div>
+
+    <div class="footer" id="footerText">Made with love 💌</div>
+  </main>
+
+  <div class="modal" id="modal">
+    <div class="modal-inner">
+      <h2 id="modalTitle">YAYYYYY 💞</h2>
+      <p id="successText">Best news ever. Date night is officially on. 🥰</p>
+      <button class="close" id="closeBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // Personalize via URL params:
+    // Example:
+    //   ?to=Monique&from=Dhruv&date=20th%20February
+    const params = new URLSearchParams(location.search);
+    const to = params.get("to");     // her name
+    const from = params.get("from"); // your name
+    const date = params.get("date"); // optional date text (e.g. "20th February")
+
+    const title = document.getElementById("title");
+    const subtitle = document.getElementById("subtitle");
+    const footerText = document.getElementById("footerText");
+
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const successText = document.getElementById("successText");
+    const closeBtn = document.getElementById("closeBtn");
+
+    // Apply personalization to the main prompt + subtitle
+    if (to) {
+      title.textContent =
+        `My Dearest ${to},\n\nWould you make me the luckiest boy in the whole world all over again and be my Valentine?`;
+      title.style.whiteSpace = "pre-line";
+    }
+
+    if (date) {
+      subtitle.textContent =
+        `A little later than convention — perhaps on the ${date} — but no less meaningful to me than ever. 💖`;
+    }
+
+    if (from) {
+      footerText.textContent = `— ${from} 💌`;
+    }
+
+    // Make the YES button a touch more personal
+    if (to) {
+      yesBtn.textContent = `Yes, I will 💖`;
+      // Alternatively: `Yes, ${from || ""} 💞` etc — tell me if you want a different vibe
+    }
+
+    // Confetti helper
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+
+    function popConfetti() {
+      for (let i = 0; i < 70; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = rand(0, 100) + "vw";
+        c.style.background = `hsl(${Math.floor(rand(0, 360))} 90% 60%)`;
+        c.style.animationDuration = rand(0.9, 1.8) + "s";
+        c.style.borderRadius = rand(2, 8) + "px";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 2200);
+      }
+    }
+
+    // Yes click -> modal
+    yesBtn.addEventListener("click", () => {
+      modalTitle.textContent = "YAYYYYY 💞";
+      if (to && date) {
+        successText.textContent = `Okay ${to}… it’s a date on the ${date}. I’m the luckiest boy alive 💘`;
+      } else if (to) {
+        successText.textContent = `Okay ${to}… you’ve just made me the happiest boy alive 💘`;
+      } else {
+        successText.textContent = "Best news ever. Date night is officially on. 🥰";
+      }
+
+      modal.style.display = "grid";
+      popConfetti();
+    });
+
+    closeBtn.addEventListener("click", () => (modal.style.display = "none"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.style.display = "none"; });
+
+    // The "No" button runs away
+    noBtn.addEventListener("mouseenter", () => {
+      const card = document.querySelector(".card");
+      const cardRect = card.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const maxX = cardRect.width - btnRect.width - 20;
+      const maxY = cardRect.height - btnRect.height - 20;
+
+      const x = rand(10, Math.max(10, maxX));
+      const y = rand(10, Math.max(10, maxY));
+
+      noBtn.style.position = "absolute";
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+      card.style.position = "relative";
+    });
+
+    // On mobile, tapping "No" also moves it
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      noBtn.dispatchEvent(new Event("mouseenter"));
+    });
+  </script>
+</body>
+</html>
